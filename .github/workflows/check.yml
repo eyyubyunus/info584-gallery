@@ -1,0 +1,28 @@
+name: Check submission
+
+on: pull_request
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - name: Validate the student's folder
+        run: |
+          files=$(git diff --name-only origin/${{ github.base_ref }}...HEAD)
+          echo "Changed files:"; echo "$files"
+          if echo "$files" | grep -qv '^dashboards/'; then
+            echo "::error::Only add files inside dashboards/<your-folder>/"; exit 1
+          fi
+          slug=$(echo "$files" | cut -d/ -f2 | sort -u)
+          if [ "$(echo "$slug" | wc -l)" -ne 1 ]; then
+            echo "::error::Change only one folder (your own)"; exit 1
+          fi
+          for f in index.html info.json; do
+            [ -f "dashboards/$slug/$f" ] || { echo "::error::Missing dashboards/$slug/$f"; exit 1; }
+          done
+          python3 -c "import json; json.load(open('dashboards/$slug/info.json'))" \
+            || { echo "::error::info.json is not valid JSON"; exit 1; }
+          echo "Looks good: dashboards/$slug"
