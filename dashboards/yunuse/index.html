@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Test Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body style="font-family:sans-serif;max-width:700px;margin:40px auto">
+<h1>Test Dashboard</h1>
+<p>If you can see a bar chart, publishing works.</p>
+<canvas id="c"></canvas>
+<script>
+new Chart(document.getElementById('c'), {
+  type: 'bar',
+  data: { labels: ['North', 'South', 'East', 'West'],
+          datasets: [{ label: 'Sales ($K)', data: [120, 95, 140, 80] }] }
+});
+</script>
+</body>
+</html>
