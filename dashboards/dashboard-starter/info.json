@@ -1,0 +1,6 @@
+{
+  "name": "Your Name",
+  "title": "Orders dashboard",
+  "description": "Sales, profit and order KPIs with monthly sales and sales by category.",
+  "data_source": "data/orders.csv"
+}

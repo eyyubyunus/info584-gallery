@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Orders dashboard</title>
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Libraries, loaded from a CDN. The version numbers are pinned on purpose. -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Orders dashboard</h1>
+      <p id="period">Loading data…</p>
+    </header>
+
+    <!-- Shown only if the data fails to load (see script.js) -->
+    <div id="error" class="error" hidden></div>
+
+    <!-- KPI cards: script.js fills in the empty elements by their id -->
+    <section class="kpis">
+      <div class="card kpi hero">
+        <div class="label">Total sales</div>
+        <div class="value" id="kpi-sales">–</div>
+        <div class="sub" id="kpi-sales-sub"></div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Total profit</div>
+        <div class="value" id="kpi-profit">–</div>
+        <div class="sub" id="kpi-profit-sub"></div>
+      </div>
+      <div class="card kpi">
+        <div class="label">Orders</div>
+        <div class="value" id="kpi-orders">–</div>
+        <div class="sub" id="kpi-orders-sub"></div>
+      </div>
+    </section>
+
+    <!-- Charts: each chart is a <canvas> that Chart.js draws on -->
+    <section class="charts">
+      <div class="card">
+        <h2>Monthly sales</h2>
+        <p class="subtitle">Sales per calendar month, USD</p>
+        <div class="chart-box"><canvas id="trend-chart" role="img" aria-label="Line chart of monthly sales"></canvas></div>
+        <details><summary>Show data table</summary><div class="table-scroll"><table id="trend-table"></table></div></details>
+      </div>
+      <div class="card">
+        <h2>Sales by category</h2>
+        <p class="subtitle">Total sales, USD</p>
+        <div class="chart-box"><canvas id="category-chart" role="img" aria-label="Bar chart of sales by category"></canvas></div>
+        <details><summary>Show data table</summary><table id="category-table"></table></details>
+      </div>
+    </section>
+
+    <footer>Data: <code>data/orders.csv</code></footer>
+  </main>
+
+  <script src="script.js"></script>
+</body>
+</html>
