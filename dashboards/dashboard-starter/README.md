@@ -11,6 +11,7 @@ dashboard-starter/
 ├── script.js       loads the CSV, calculates totals, draws the charts
 ├── data/
 │   └── orders.csv  the dataset (one row per order line)
+├── info.json       your name and dashboard details (required for class submission)
 └── README.md       this guide
 ```
 
@@ -83,6 +84,28 @@ After each new commit, the site updates by itself within a minute or two.
 
 ---
 
+## Submitting to the class repository
+
+Your dashboard is submitted as a **pull request** to the class repository. An automatic check runs on every pull request and fails unless all of these are true:
+
+1. **Every file is inside `dashboards/<your-folder>/`.** Don't change anything else in the repository.
+2. **You change only one folder: your own.** Name it after yourself, in lowercase with hyphens, for example `dashboards/jane-doe/`. Don't submit it as `dashboard-starter`.
+3. **Your folder contains `index.html`** at its top level.
+4. **Your folder contains `info.json`**, and it is valid JSON. Fill in your own details:
+   ```json
+   {
+     "name": "Jane Doe",
+     "title": "Orders dashboard",
+     "description": "Sales, profit and order KPIs with monthly sales and sales by category.",
+     "data_source": "data/orders.csv"
+   }
+   ```
+   Valid JSON means double quotes around every name and text value, commas between items, and **no comma after the last item**. If you're unsure, paste the file into [jsonlint.com](https://jsonlint.com) to check it.
+
+When the check passes, the pull request shows a green ✓. If it fails, click **Details** next to the red ✗ to see the error message. Fix the problem, then commit to the same branch: the check reruns by itself.
+
+---
+
 ## Part 3: Make it your own
 
 ### Use your own dataset
@@ -122,6 +145,9 @@ After each new commit, the site updates by itself within a minute or two.
 | GitHub Pages link shows "404" | Wait 2 minutes. Check that `index.html` is at the top level of the repo, and that Pages is set to the `main` branch and `/ (root)`. |
 | Charts are empty, or a number shows `NaN` | A column name in `loadData()` doesn't match your CSV header. Press `F12` and open the **Console** tab to see the error. |
 | Your changes don't show online | Make sure you committed **and** pushed (or uploaded) the changed files. Then hard-refresh the page with `Ctrl+Shift+R` (`Cmd+Shift+R` on a Mac). |
+| Pull request check fails: "Missing dashboards/…/info.json" or "…/index.html" | Add the missing file to the top level of your folder (see *Submitting to the class repository*). |
+| Pull request check fails: "info.json is not valid JSON" | Look for a missing comma, a comma after the last item, or single quotes instead of double quotes. Check the file at [jsonlint.com](https://jsonlint.com). |
+| Pull request check fails: "Only add files inside dashboards/…" or "Change only one folder" | Your pull request changes files outside your own folder. Remove those changes, or start a new branch with only your folder. |
 | GitHub rejects your data file | Files over 100 MB are not allowed. Delete the columns or rows you don't use. |
 
 ---
