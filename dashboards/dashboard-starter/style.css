@@ -1,0 +1,91 @@
+/* ---------- Colors ----------
+   Every color is a variable, so you can change the whole look in one place.
+   The second block switches to dark colors when the computer is in dark mode. */
+:root {
+  color-scheme: light;
+  --page: #f9f9f9;
+  --surface: #ffffff;
+  --text: #191919;
+  --text-muted: #666666;
+  --grid: #e7e7e7;
+  --axis: #c2c2c2;
+  --border: rgba(11, 11, 11, 0.10);
+  --accent: #257de0;                  /* main chart color */
+  --accent-wash: rgba(37, 125, 224, 0.10);
+  --good: #006c10;
+  --bad: #c42b2c;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --page: #0b0b0b;
+    --surface: #191919;
+    --text: #efefef;
+    --text-muted: #9c9c9c;
+    --grid: #303030;
+    --axis: #474747;
+    --border: rgba(255, 255, 255, 0.10);
+    --accent: #338ced;
+    --accent-wash: rgba(51, 140, 237, 0.12);
+    --good: #53c556;
+    --bad: #eb6263;
+  }
+}
+
+/* ---------- Page layout ---------- */
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  background: var(--page);
+  color: var(--text);
+  font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+main { max-width: 1200px; margin: 0 auto; padding: 32px 24px 48px; }
+header h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+header p { margin: 0 0 24px; color: var(--text-muted); }
+footer { margin-top: 24px; color: var(--text-muted); font-size: 13px; }
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 20px;
+}
+
+/* ---------- KPI cards ---------- */
+.kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+.kpi .label { color: var(--text-muted); font-size: 13px; }
+.kpi .value { font-size: 32px; font-weight: 600; margin: 4px 0 2px; }
+.kpi.hero .value { font-size: 48px; line-height: 1.1; }   /* the one headline number */
+.kpi .sub { color: var(--text-muted); font-size: 13px; }
+.delta.up { color: var(--good); }
+.delta.down { color: var(--bad); }
+
+/* ---------- Charts ---------- */
+.charts { display: grid; grid-template-columns: 2fr 1fr; gap: 16px; }
+.card h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+.card .subtitle { color: var(--text-muted); font-size: 13px; margin: 0 0 16px; }
+.chart-box { position: relative; height: 320px; }   /* Chart.js needs a sized parent */
+
+/* ---------- Data tables ---------- */
+details { margin-top: 12px; }
+summary { cursor: pointer; color: var(--text-muted); font-size: 13px; }
+table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 13px; font-variant-numeric: tabular-nums; }
+th, td { padding: 6px 8px; border-bottom: 1px solid var(--grid); text-align: right; }
+th:first-child, td:first-child { text-align: left; }
+th { color: var(--text-muted); font-weight: 500; }
+.table-scroll { max-height: 260px; overflow: auto; }
+
+/* ---------- Error message ---------- */
+.error {
+  background: var(--surface);
+  border: 1px solid var(--bad);
+  border-radius: 12px;
+  padding: 16px 20px;
+  margin-bottom: 16px;
+}
+
+/* ---------- Small screens: stack everything in one column ---------- */
+@media (max-width: 860px) {
+  .kpis, .charts { grid-template-columns: 1fr; }
+}
