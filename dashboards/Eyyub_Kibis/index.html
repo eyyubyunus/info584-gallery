@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Orders Dashboard</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<style>
+  .viz-root {
+    color-scheme: light;
+    --page: #f6f6f4;
+    --surface-1: #ffffff;
+    --border: #e6e6e3;
+    --text-primary: #191919;
+    --text-secondary: #666666;
+    --grid: #ececec;
+    --series-1: #257de0;
+    --series-1-fill: rgba(37, 125, 224, 0.10);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) .viz-root {
+      color-scheme: dark;
+      --page: #111111;
+      --surface-1: #191919;
+      --border: #2c2c2c;
+      --text-primary: #efefef;
+      --text-secondary: #9c9c9c;
+      --grid: #2e2e2e;
+      --series-1: #338ced;
+      --series-1-fill: rgba(51, 140, 237, 0.16);
+    }
+  }
+  :root[data-theme="dark"] .viz-root {
+    color-scheme: dark;
+    --page: #111111;
+    --surface-1: #191919;
+    --border: #2c2c2c;
+    --text-primary: #efefef;
+    --text-secondary: #9c9c9c;
+    --grid: #2e2e2e;
+    --series-1: #338ced;
+    --series-1-fill: rgba(51, 140, 237, 0.16);
+  }
+
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body.viz-root {
+    background: var(--page);
+    color: var(--text-primary);
+    font: 14px/1.45 system-ui, -apple-system, "Segoe UI", sans-serif;
+    min-height: 100vh;
+  }
+  main { max-width: 1200px; margin: 0 auto; padding: 32px 24px 48px; }
+  header { margin-bottom: 24px; }
+  h1 { font-size: 22px; font-weight: 600; margin: 0 0 4px; }
+  .sub { color: var(--text-secondary); margin: 0; }
+
+  .card {
+    background: var(--surface-1);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+  }
+  .kpis { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-bottom: 16px; }
+  .kpi-label { color: var(--text-secondary); font-size: 13px; margin: 0 0 6px; }
+  .kpi-value { font-size: 32px; font-weight: 600; letter-spacing: -0.01em; margin: 0 0 6px; font-variant-numeric: tabular-nums; }
+  .kpi-note { color: var(--text-secondary); font-size: 13px; margin: 0; font-variant-numeric: tabular-nums; }
+  .kpi-note strong { color: var(--text-primary); font-weight: 600; }
+
+  .charts { display: grid; grid-template-columns: 3fr 2fr; gap: 16px; }
+  h2 { font-size: 15px; font-weight: 600; margin: 0 0 2px; }
+  .chart-sub { color: var(--text-secondary); font-size: 13px; margin: 0 0 16px; }
+  .chart-box { position: relative; height: 460px; }
+
+  details { margin-top: 12px; color: var(--text-secondary); font-size: 13px; }
+  summary { cursor: pointer; }
+  .table-wrap { max-height: 260px; overflow: auto; margin-top: 8px; }
+  table { border-collapse: collapse; width: 100%; color: var(--text-primary); }
+  th, td { padding: 4px 12px 4px 0; text-align: left; border-bottom: 1px solid var(--border); }
+  th { position: sticky; top: 0; background: var(--surface-1); font-weight: 600; }
+  .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+  footer { color: var(--text-secondary); font-size: 12px; margin-top: 20px; }
+
+  @media (max-width: 860px) {
+    .kpis, .charts { grid-template-columns: 1fr; }
+    .chart-box { height: 380px; }
+  }
+</style>
+</head>
+<body class="viz-root">
+<main>
+  <header>
+    <h1>Orders dashboard</h1>
+    <p class="sub">10,194 order lines · January 2021 – December 2024</p>
+  </header>
+
+  <section class="kpis">
+    <div class="card">
+      <p class="kpi-label">Total sales</p>
+      <p class="kpi-value" id="kpi-sales"></p>
+      <p class="kpi-note" id="kpi-sales-note"></p>
+    </div>
+    <div class="card">
+      <p class="kpi-label">Total profit</p>
+      <p class="kpi-value" id="kpi-profit"></p>
+      <p class="kpi-note" id="kpi-profit-note"></p>
+    </div>
+    <div class="card">
+      <p class="kpi-label">Orders</p>
+      <p class="kpi-value" id="kpi-orders"></p>
+      <p class="kpi-note" id="kpi-orders-note"></p>
+    </div>
+  </section>
+
+  <section class="charts">
+    <div class="card">
+      <h2>Monthly sales</h2>
+      <p class="chart-sub">Sales peak every September and November–December</p>
+      <div class="chart-box"><canvas id="monthly" role="img" aria-label="Line chart of monthly sales, January 2021 to December 2024"></canvas></div>
+      <details>
+        <summary>View as table</summary>
+        <div class="table-wrap"><table id="monthly-table"><thead><tr><th>Month</th><th class="num">Sales</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </div>
+    <div class="card">
+      <h2>Sales by sub-category</h2>
+      <p class="chart-sub">Tables, Bookcases and Supplies lose money despite their sales</p>
+      <div class="chart-box"><canvas id="subcats" role="img" aria-label="Bar chart of total sales by sub-category"></canvas></div>
+      <details>
+        <summary>View as table</summary>
+        <div class="table-wrap"><table id="subcats-table"><thead><tr><th>Sub-category</th><th class="num">Sales</th><th class="num">Profit</th><th class="num">Margin</th></tr></thead><tbody></tbody></table></div>
+      </details>
+    </div>
+  </section>
+
+  <footer>Source: orders.csv, summarized into this page, so it works offline except for loading Chart.js from the CDN.</footer>
+</main>
+
+<script>
+(() => {
+  // Summarized from orders.csv (10,194 rows)
+  const DATA = {"total":{"sales":2326534,"profit":292297,"orders":5111},"years":{"2021":{"sales":494040,"profit":51684,"orders":995},"2022":{"sales":472993,"profit":62021,"orders":1053},"2023":{"sales":613934,"profit":82665,"orders":1340},"2024":{"sales":745568,"profit":95926,"orders":1723}},"monthly":[["2021-01",14518],["2021-02",4520],["2021-03",56934],["2021-04",28295],["2021-05",26320],["2021-06",34669],["2021-07",33946],["2021-08",28918],["2021-09",82670],["2021-10",32413],["2021-11",78827],["2021-12",72008],["2022-01",18462],["2022-02",11951],["2022-03",39979],["2022-04",34195],["2022-05",30247],["2022-06",24797],["2022-07",28765],["2022-08",37057],["2022-09",64627],["2022-10",31407],["2022-11",75973],["2022-12",75533],["2023-01",18830],["2023-02",22979],["2023-03",53031],["2023-04",38829],["2023-05",57043],["2023-06",40937],["2023-07",40300],["2023-08",31717],["2023-09",73522],["2023-10",59831],["2023-11",79412],["2023-12",97502],["2024-01",44259],["2024-02",20301],["2024-03",60728],["2024-04",36779],["2024-05",45155],["2024-06",53056],["2024-07",45989],["2024-08",64130],["2024-09",88065],["2024-10",83475],["2024-11",118455],["2024-12",85175]],"subcats":[["Chairs",335768,27224],["Phones",331843,45051],["Storage",224645,21285],["Tables",208020,-17753],["Binders",207355,31426],["Machines",189925,3462],["Accessories",167380,41937],["Copiers",150745,56094],["Bookcases",115361,-3632],["Appliances",108213,18329],["Furnishings",95598,13892],["Paper",79541,34512],["Supplies",46725,-1171],["Art",27659,6653],["Envelopes",16528,6988],["Labels",12695,5573],["Fasteners",8532,2429]]};
+
+  // ---- Formatting ----
+  const usd = n => "$" + Math.round(n).toLocaleString("en-US");
+  const usdShort = n => {
+    const a = Math.abs(n), s = n < 0 ? "−" : "";
+    if (a >= 1e6) return s + "$" + (a / 1e6).toFixed(2) + "M";
+    if (a >= 1e3) return s + "$" + Math.round(a / 1e3) + "K";
+    return s + "$" + Math.round(a);
+  };
+  const pct = (a, b) => ((a / b - 1) * 100).toFixed(1);
+  const sign = s => (s.startsWith("-") ? "▼ " + s.slice(1) : "▲ " + s) + "%";
+  const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+  const monthLabel = k => { const [y, m] = k.split("-"); return MONTHS[+m - 1] + " " + y; };
+
+  // ---- KPIs ----
+  const t = DATA.total, y24 = DATA.years["2024"], y23 = DATA.years["2023"];
+  const set = (id, html) => { document.getElementById(id).innerHTML = html; };
+  set("kpi-sales", usdShort(t.sales));
+  set("kpi-sales-note", `2024: <strong>${usdShort(y24.sales)}</strong> · ${sign(pct(y24.sales, y23.sales))} vs 2023`);
+  set("kpi-profit", usdShort(t.profit));
+  set("kpi-profit-note", `<strong>${(t.profit / t.sales * 100).toFixed(1)}%</strong> margin · 2024 ${sign(pct(y24.profit, y23.profit))} vs 2023`);
+  set("kpi-orders", t.orders.toLocaleString("en-US"));
+  set("kpi-orders-note", `2024: <strong>${y24.orders.toLocaleString("en-US")}</strong> · ${sign(pct(y24.orders, y23.orders))} vs 2023`);
+
+  // ---- Tables ----
+  const fill = (id, rows) => {
+    document.querySelector(`#${id} tbody`).innerHTML =
+      rows.map(r => "<tr>" + r.map((c, i) => `<td${i ? ' class="num"' : ""}>${c}</td>`).join("") + "</tr>").join("");
+  };
+  fill("monthly-table", DATA.monthly.map(([k, v]) => [monthLabel(k), usd(v)]));
+  fill("subcats-table", DATA.subcats.map(([n, s, p]) => [n, usd(s), usd(p), (p / s * 100).toFixed(1) + "%"]));
+
+  // ---- Charts ----
+  if (!window.Chart) {
+    document.querySelectorAll(".chart-box").forEach(b => {
+      b.innerHTML = '<p class="chart-sub">Chart.js could not load (offline?). Use “View as table” below.</p>';
+      b.style.height = "auto";
+    });
+    return;
+  }
+
+  const css = name => getComputedStyle(document.body).getPropertyValue(name).trim();
+  const theme = () => ({
+    text: css("--text-primary"), muted: css("--text-secondary"), grid: css("--grid"),
+    surface: css("--surface-1"), s1: css("--series-1"), s1fill: css("--series-1-fill"),
+  });
+  let c = theme();
+
+  Chart.defaults.font.family = getComputedStyle(document.body).fontFamily;
+  Chart.defaults.font.size = 12;
+
+  const tooltip = () => ({
+    backgroundColor: c.text, titleColor: c.surface, bodyColor: c.surface,
+    padding: 10, cornerRadius: 6, displayColors: false,
+    titleFont: { weight: "600" },
+  });
+
+  // Vertical guide line under the hovered month
+  const crosshair = {
+    id: "crosshair",
+    afterDatasetsDraw(chart) {
+      const a = chart.tooltip?.getActiveElements?.();
+      if (!a || !a.length) return;
+      const x = a[0].element.x, { top, bottom } = chart.chartArea, ctx = chart.ctx;
+      ctx.save();
+      ctx.strokeStyle = c.muted; ctx.globalAlpha = 0.5; ctx.lineWidth = 1;
+      ctx.beginPath(); ctx.moveTo(x, top); ctx.lineTo(x, bottom); ctx.stroke();
+      ctx.restore();
+    },
+  };
+
+  const monthly = new Chart(document.getElementById("monthly"), {
+    type: "line",
+    data: {
+      labels: DATA.monthly.map(([k]) => monthLabel(k)),
+      datasets: [{
+        label: "Sales",
+        data: DATA.monthly.map(([, v]) => v),
+        borderColor: c.s1, backgroundColor: c.s1fill, fill: "origin",
+        borderWidth: 2, tension: 0.25,
+        pointRadius: 0, pointHoverRadius: 5,
+        pointHoverBackgroundColor: c.s1, pointHoverBorderColor: c.surface, pointHoverBorderWidth: 2,
+      }],
+    },
+    options: {
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...tooltip(), callbacks: { label: i => "Sales: " + usd(i.parsed.y) } },
+      },
+      scales: {
+        x: { grid: { display: false }, border: { color: c.grid },
+             ticks: { color: c.muted, maxRotation: 0, autoSkip: false,
+                      callback(v, i) { const l = this.getLabelForValue(v); return l.startsWith("Jan") ? l.slice(4) : ""; } } },
+        y: { beginAtZero: true, grid: { color: c.grid }, border: { display: false },
+             ticks: { color: c.muted, callback: v => usdShort(v), maxTicksLimit: 6 } },
+      },
+    },
+    plugins: [crosshair],
+  });
+
+  const subcats = new Chart(document.getElementById("subcats"), {
+    type: "bar",
+    data: {
+      labels: DATA.subcats.map(([n]) => n),
+      datasets: [{
+        label: "Sales",
+        data: DATA.subcats.map(([, s]) => s),
+        backgroundColor: c.s1, hoverBackgroundColor: c.s1,
+        borderRadius: 4, borderSkipped: "start",
+        barPercentage: 0.9, categoryPercentage: 0.8,
+      }],
+    },
+    options: {
+      indexAxis: "y",
+      maintainAspectRatio: false,
+      interaction: { mode: "index", intersect: false, axis: "y" },
+      plugins: {
+        legend: { display: false },
+        tooltip: { ...tooltip(), callbacks: {
+          label: i => {
+            const [, s, p] = DATA.subcats[i.dataIndex];
+            return ["Sales: " + usd(s), "Profit: " + usd(p), "Margin: " + (p / s * 100).toFixed(1) + "%"];
+          },
+        } },
+      },
+      scales: {
+        x: { beginAtZero: true, grid: { color: c.grid }, border: { display: false },
+             ticks: { color: c.muted, callback: v => usdShort(v), maxTicksLimit: 5 } },
+        y: { grid: { display: false }, border: { color: c.grid }, ticks: { color: c.text } },
+      },
+    },
+  });
+
+  // Re-color when the OS theme changes
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+    c = theme();
+    const ds1 = monthly.data.datasets[0], ds2 = subcats.data.datasets[0];
+    Object.assign(ds1, { borderColor: c.s1, backgroundColor: c.s1fill, pointHoverBackgroundColor: c.s1, pointHoverBorderColor: c.surface });
+    Object.assign(ds2, { backgroundColor: c.s1, hoverBackgroundColor: c.s1 });
+    for (const ch of [monthly, subcats]) {
+      Object.assign(ch.options.plugins.tooltip, tooltip());
+      for (const ax of Object.values(ch.options.scales)) {
+        ax.grid.color = c.grid; ax.border.color = c.grid; ax.ticks.color = c.muted;
+      }
+      ch.update();
+    }
+    subcats.options.scales.y.ticks.color = c.text; subcats.update();
+  });
+})();
+</script>
+</body>
+</html>
