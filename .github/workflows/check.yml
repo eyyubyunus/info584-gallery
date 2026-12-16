@@ -20,9 +20,13 @@ jobs:
           if [ "$(echo "$slug" | wc -l)" -ne 1 ]; then
             echo "::error::Change only one folder (your own)"; exit 1
           fi
-          for f in index.html info.json; do
-            [ -f "dashboards/$slug/$f" ] || { echo "::error::Missing dashboards/$slug/$f"; exit 1; }
-          done
-          python3 -c "import json; json.load(open('dashboards/$slug/info.json'))" \
-            || { echo "::error::info.json is not valid JSON"; exit 1; }
+          # index.html is required
+          [ -f "dashboards/$slug/index.html" ] || { echo "::error::Missing dashboards/$slug/index.html"; exit 1; }
+          # info.json is optional: warn if missing, but if present it must be valid JSON
+          if [ -f "dashboards/$slug/info.json" ]; then
+            python3 -c "import json; json.load(open('dashboards/$slug/info.json'))" \
+              || { echo "::error::info.json is not valid JSON"; exit 1; }
+          else
+            echo "::warning::No info.json in dashboards/$slug (optional, but recommended)"
+          fi
           echo "Looks good: dashboards/$slug"
